@@ -4,6 +4,8 @@ import App from './App.vue'
 import HomeView from './HomeView.vue'
 import SignupView from './SignupView.vue'
 import store from './store.js'
+import './style.css'
+
 
 const router = createRouter({
   history: createWebHashHistory(),
