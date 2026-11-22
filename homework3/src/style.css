@@ -1,3 +1,5 @@
+/* Ülesanne 7: rakenduse üldine kujundus.
+  Määrame värvid, fondid, paigutuse ja komponentide välimuse. */
 * {
   box-sizing: border-box;
 }
@@ -9,12 +11,14 @@ body {
   background: linear-gradient(135deg, #3faaf2, #d476f1, #f1ab3c);
 }
 
+/* Rakenduse põhistruktuur, et sisu täidaks vähemalt kogu ekraani kõrguse. */
 #app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+/* Ülesanded 2 ja 3: ühise päise ja jaluse kujundus. */
 #app > header,
 #app > footer {
   padding: 16px 24px;
@@ -34,6 +38,7 @@ nav a.router-link-exact-active {
   font-weight: bold;
 }
 
+/* Avalehe ja registreerimislehe sisu paigutus ning maksimaalne laius. */
 .feed,
 .signup-page {
   width: min(100% - 32px, 680px);
@@ -50,6 +55,7 @@ nav a.router-link-exact-active {
   margin: 0 0 8px;
 }
 
+/* Postituste kaartide ja registreerimisvormi kujundus. */
 .post-card,
 .signup-page form {
   padding: 16px;
@@ -71,6 +77,7 @@ nav a.router-link-exact-active {
   border-radius: 8px;
 }
 
+/* Ülesanne 5: registreerimislehe ja vormiväljade kujundus. */
 .signup-page {
   max-width: 420px;
 }
@@ -97,6 +104,7 @@ nav a.router-link-exact-active {
   color: #861e32;
 }
 
+/* Nuppude ühine kujundus, sh like-, reset- ja signup-nupud. */
 button {
   justify-self: start;
   padding: 8px 12px;

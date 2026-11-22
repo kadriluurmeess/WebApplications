@@ -6,10 +6,16 @@ const password = ref('')
 const errors = ref([])
 const valid = ref(false)
 
+// Ülesanne 6: kontrollime, kas parool vastab kõigile kuuele nõudele.
+// Kui mõni tingimus pole täidetud, lisame vastava veateate.
 function validateSignup() {
+
+  // Võtame kasutaja sisestatud parooli ja loome tühja veateadete nimekirja.
   const value = password.value
   const missing = []
 
+  // Kontrollime parooli pikkust (8–14 märki), suuri ja väikeseid tähti,
+  // numbrit, algust suure tähega ning alakriipsu olemasolu.
   if (value.length < 8 || value.length > 14) {
     missing.push('Use 8–14 characters.')
   }
@@ -28,11 +34,13 @@ function validateSignup() {
   if (!value.includes('_')) {
     missing.push('Include an underscore (_).')
   }
-
+  // Salvestame leitud vead.
+  // Parool on sobiv ainult siis, kui ühtegi viga ei leitud.
   errors.value = missing
   valid.value = missing.length === 0
 }
 
+// Eemaldame varasemad teated, kui kasutaja muudab vormi sisestust.
 function clearFeedback() {
   errors.value = []
   valid.value = false
@@ -40,6 +48,7 @@ function clearFeedback() {
 </script>
 
 <template>
+  <!-- Ülesanne 5: registreerimisvorm e-posti ja parooli sisestamiseks. -->
   <main class="signup-page">
     <h1>Signup</h1>
 
@@ -56,6 +65,7 @@ function clearFeedback() {
                autocomplete="new-password">
       </div>
 
+      <!-- Ülesanne 6: kuvame kõik parooli tingimused, mida ei täidetud. -->
       <div v-if="errors.length" role="alert">
         <p>The password is not valid.</p>
         <ul>
