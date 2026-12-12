@@ -4,18 +4,14 @@ import { ref } from 'vue'
 const email = ref('')
 const password = ref('')
 const errors = ref([])
-const valid = ref(false)
+const serverError = ref('')
+const submitting = ref(false)
 
-// Ülesanne 6: kontrollime, kas parool vastab kõigile kuuele nõudele.
-// Kui mõni tingimus pole täidetud, lisame vastava veateate.
-function validateSignup() {
-
-  // Võtame kasutaja sisestatud parooli ja loome tühja veateadete nimekirja.
+async function validateSignup() {
   const value = password.value
   const missing = []
+  serverError.value = ''
 
-  // Kontrollime parooli pikkust (8–14 märki), suuri ja väikeseid tähti,
-  // numbrit, algust suure tähega ning alakriipsu olemasolu.
   if (value.length < 8 || value.length > 14) {
     missing.push('Use 8–14 characters.')
   }
@@ -34,38 +30,69 @@ function validateSignup() {
   if (!value.includes('_')) {
     missing.push('Include an underscore (_).')
   }
-  // Salvestame leitud vead.
-  // Parool on sobiv ainult siis, kui ühtegi viga ei leitud.
+
   errors.value = missing
-  valid.value = missing.length === 0
+  if (missing.length || submitting.value) return
+
+  submitting.value = true
+
+  try {
+    const response = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.value.trim(),
+        password: value
+      })
+    })
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      serverError.value = data.error || 'Registration failed.'
+      return
+    }
+
+    window.location.assign('/')
+  } catch {
+    serverError.value = 'Could not connect to the server.'
+  } finally {
+    submitting.value = false
+  }
 }
 
-// Eemaldame varasemad teated, kui kasutaja muudab vormi sisestust.
 function clearFeedback() {
   errors.value = []
-  valid.value = false
+  serverError.value = ''
 }
 </script>
 
 <template>
-  <!-- Ülesanne 5: registreerimisvorm e-posti ja parooli sisestamiseks. -->
   <main class="signup-page">
     <h1>Signup</h1>
 
     <form @submit.prevent="validateSignup" @input="clearFeedback">
       <div>
         <label for="signup-email">Email</label>
-        <input id="signup-email" v-model="email" type="email"
-               autocomplete="email" required>
+        <input
+          id="signup-email"
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          required
+        >
       </div>
 
       <div>
         <label for="signup-password">Password</label>
-        <input id="signup-password" v-model="password" type="password"
-               autocomplete="new-password">
+        <input
+          id="signup-password"
+          v-model="password"
+          type="password"
+          autocomplete="new-password"
+          required
+        >
       </div>
 
-      <!-- Ülesanne 6: kuvame kõik parooli tingimused, mida ei täidetud. -->
       <div v-if="errors.length" role="alert">
         <p>The password is not valid.</p>
         <ul>
@@ -73,11 +100,11 @@ function clearFeedback() {
         </ul>
       </div>
 
-      <p v-if="valid" role="status">The password meets all requirements.</p>
-      <button type="submit">Signup</button>
-    </form>
-    
-  </main>
+      <p v-if="serverError" role="alert">{{ serverError }}</p>
 
-  
+      <button type="submit" :disabled="submitting">
+        {{ submitting ? 'Signing up…' : 'Signup' }}
+      </button>
+    </form>
+  </main>
 </template>
