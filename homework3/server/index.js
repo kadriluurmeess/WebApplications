@@ -5,11 +5,13 @@ const express = require('express')
 const { Pool } = require('pg')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
+const cookieParser = require('cookie-parser')
 
 const app = express()
 const db = new Pool()
 
 app.use(express.json())
+app.use(cookieParser())
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true })
@@ -101,6 +103,38 @@ app.post('/api/login', async (req, res) => {
     console.error(error)
     return res.status(500).json({ error: 'Could not log in.' })
   }
+})
+
+function requireAuth(req, res, next) {
+  const token = req.cookies.token
+
+  if (!token) {
+    return res.status(401).json({ error: 'Please log in.' })
+  }
+
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256']
+    })
+  } catch {
+    return res.status(401).json({ error: 'Please log in again.' })
+  }
+
+  next()
+}
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ id: req.user.sub })
+})
+
+app.post('/api/logout', (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/'
+  })
+
+  res.sendStatus(204)
 })
 
 async function start() {
