@@ -5,7 +5,7 @@
     <nav aria-label="Main navigation">
       <RouterLink to="/">Home</RouterLink>
       <span aria-hidden="true"> | </span>
-      <RouterLink to="/signup">Signup</RouterLink>
+      <RouterLink to="/contacts">Contacts</RouterLink>
     </nav>
   </header>
 </template>
