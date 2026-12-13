@@ -137,6 +137,130 @@ app.post('/api/logout', (req, res) => {
   res.sendStatus(204)
 })
 
+app.get('/api/posts', requireAuth, async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT id, body, created_at
+      FROM posts
+      ORDER BY created_at DESC, id DESC
+    `)
+
+    res.json(result.rows)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not load posts.' })
+  }
+})
+
+app.post('/api/posts', requireAuth, async (req, res) => {
+  const { body } = req.body ?? {}
+
+  if (typeof body !== 'string' || !body.trim()) {
+    return res.status(400).json({ error: 'Enter the post body.' })
+  }
+
+  try {
+    const result = await db.query(
+      `INSERT INTO posts (body)
+       VALUES ($1)
+       RETURNING id, body, created_at`,
+      [body.trim()]
+    )
+
+    res.status(201).json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not add the post.' })
+  }
+})
+
+app.get('/api/posts/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id)
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' })
+  }
+
+  try {
+    const result = await db.query(
+      'SELECT id, body, created_at FROM posts WHERE id = $1',
+      [id]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found.' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not load the post.' })
+  }
+})
+
+app.put('/api/posts/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id)
+  const { body } = req.body ?? {}
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' })
+  }
+
+  if (typeof body !== 'string' || !body.trim()) {
+    return res.status(400).json({ error: 'Enter the post body.' })
+  }
+
+  try {
+    const result = await db.query(
+      `UPDATE posts SET body = $1 WHERE id = $2
+       RETURNING id, body, created_at`,
+      [body.trim(), id]
+    )
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Post not found.' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not update the post.' })
+  }
+})
+
+//ühe postituse kustutamine
+app.delete('/api/posts/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id)
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' })
+  }
+
+  try {
+    const result = await db.query('DELETE FROM posts WHERE id = $1', [id])
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Post not found.' })
+    }
+
+    res.sendStatus(204)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not delete the post.' })
+  }
+})
+
+//kõikide postituste kustutamine
+app.delete('/api/posts', requireAuth, async (req, res) => {
+  try {
+    await db.query('DELETE FROM posts')
+    res.sendStatus(204)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Could not delete posts.' })
+  }
+})
+
 async function start() {
     if (!process.env.JWT_SECRET) {
   throw new Error('Lisa serveri .env faili JWT_SECRET')
